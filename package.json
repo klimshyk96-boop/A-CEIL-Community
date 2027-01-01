@@ -1,0 +1,11 @@
+{
+  "name": "a-ceil-community",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Offline room and stretch ceiling measurement editor, extracted from A-CEIL.",
+  "license": "MIT",
+  "scripts": {
+    "test": "node --test tests/*.test.cjs tests/*.test.mjs 3d-lab/*.test.mjs",
+    "start": "python3 -m http.server 8000"
+  }
+}

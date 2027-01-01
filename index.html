@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="A-CEIL Community — private, offline-focused room and ceiling measurement editor.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>A·CEIL Community</title><link rel="stylesheet" href="./community.css">
+</head>
+<body>
+  <header><div class="brand">A·CEIL <span>Community</span></div><nav aria-label="Project actions"><button id="import">Import</button><input id="file" type="file" accept=".json,application/json" hidden><button id="export">Export JSON</button><button id="print">Print report</button></nav></header>
+  <main>
+    <section class="page-heading"><div><p class="eyebrow">ROOM & CEILING MEASUREMENT</p><h1>Measurement workspace</h1><p class="muted">Draw an outline, enter exact coordinates, and check your measurements.</p></div><span class="local"><span></span> Local-only</span></section>
+    <div class="workspace">
+      <section class="editor">
+        <div class="section-bar"><div><label for="rooms">Room</label><select id="rooms"></select></div><button id="add-room">+ Room</button><button id="delete-room">Delete</button></div>
+        <div class="section-bar tool-bar"><button id="polygon">Polygon</button><button id="circle">Circle</button><button id="draw">Draw outline</button><button id="hole">Add cutout</button><button id="close">Close outline</button><button id="undo">Undo</button><button id="fit">Fit</button><button id="demo">Example</button></div>
+        <div class="plan-shell"><svg id="plan" viewBox="0 0 760 540" aria-label="Interactive room drawing" role="img"><title>Room plan</title></svg><div class="plan-note" id="plan-note">Select Draw outline or edit the coordinates.</div></div>
+        <div class="section-bar lower"><label>Room name <input id="name" maxlength="120"></label><label id="diameter-label" hidden>Diameter (cm) <input id="diameter" type="number" min="1" max="100000" step="1"></label><button id="add-point">+ Vertex</button></div>
+        <details open id="coords"><summary>Exact outline coordinates (cm)</summary><div id="point-list"></div></details>
+        <details id="cutouts"><summary>Internal cutouts</summary><div id="hole-list"></div></details>
+      </section>
+      <aside>
+        <section class="panel"><h2>Measurements</h2><p id="geometry-status" role="status"></p><div class="metrics"><div><small>Net ceiling area</small><strong id="area">—</strong><span>m²</span></div><div><small>Outer perimeter</small><strong id="perimeter">—</strong><span>m</span></div><div><small>Cutout perimeter</small><strong id="cutout">—</strong><span>m</span></div><div><small>Total profile</small><strong id="profile">—</strong><span>m</span></div></div><p class="muted">Calculated from the entered geometry; no installation allowance or prices.</p><div id="sides"></div></section>
+        <section class="panel"><h2>Diagonal check</h2><p id="diagonal-status"></p><div id="diagonal-list"></div><form id="diagonal-form"><label id="diagonal-label" for="diagonal-value">Measured diagonal (cm)</label><div class="inline"><input id="diagonal-value" type="number" min="0.01" max="200000" step="0.1"><button id="record" type="submit">Record</button></div></form><p class="muted">A calculated diagonal is not a physical measurement. Full rank is not proof of global uniqueness.</p></section>
+        <section class="panel"><h2>Project totals</h2><p id="totals"></p><p id="save-status" role="status" class="muted"></p></section>
+      </aside>
+    </div>
+  </main>
+  <script src="./js/core/098-aceil-geometry-core.js"></script><script type="module" src="./js/community-app.mjs"></script>
+</body>
+</html>

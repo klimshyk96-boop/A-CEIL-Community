@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import {roomMetrics,nextDiagonal,makeRoom,demoRoom,sanitizeProject,isSimple} from '../js/community-model.mjs';
+const window={};vm.runInNewContext(fs.readFileSync(new URL('../js/core/098-aceil-geometry-core.js',import.meta.url),'utf8'),{window});const g=window['A·CEILGeometry'];
+const rectangle=(x,y,w,h)=>[{x,y},{x:x+w,y},{x:x+w,y:y+h},{x,y:y+h}];
+const room=()=>({...makeRoom(),closed:true,points:rectangle(0,0,400,300)});
+test('rectangle gross area, wall and profile',()=>{const m=roomMetrics(room(),g);assert.equal(m.valid,true);assert.equal(m.net,12);assert.equal(m.wall,14);assert.equal(m.total,14);});
+test('internal column subtracts area and adds profile',()=>{const r=room();r.holes=[rectangle(100,100,50,50)];const m=roomMetrics(r,g);assert.equal(m.valid,true);assert.equal(m.net,11.75);assert.equal(m.cutout,2);assert.equal(m.total,16);});
+test('cutout crossing boundary or overlapping fails',()=>{const r=room();r.holes=[rectangle(390,150,30,30)];assert.equal(roomMetrics(r,g).valid,false);r.holes=[rectangle(100,100,50,50),rectangle(130,130,50,50)];assert.equal(roomMetrics(r,g).valid,false);});
+test('unfinished or crossed polygon fails',()=>{const r=room();r.closed=false;assert.equal(roomMetrics(r,g).valid,false);r.closed=true;r.points=[{x:0,y:0},{x:400,y:300},{x:0,y:300},{x:400,y:0}];assert.equal(isSimple(r.points,g),false);assert.equal(roomMetrics(r,g).valid,false);});
+test('circle calculates measurements',()=>{const r={...room(),kind:'circle',diameter:400};const m=roomMetrics(r,g);assert.ok(Math.abs(m.net-Math.PI*4)<1e-9);assert.ok(Math.abs(m.wall-Math.PI*4)<1e-9);});
+test('recorded diagonal is not inferred from coordinates',()=>{const r=room(),d=nextDiagonal(r,g);assert.equal(d.status,'measure');r.diagonals[d.next.a+':'+d.next.b]=500;assert.equal(nextDiagonal(r,g).status,'complete');r.diagonals[d.next.a+':'+d.next.b]=600;assert.equal(nextDiagonal(r,g).status,'conflict');});
+test('synthetic example and sanitized import round trip',()=>{const r=demoRoom();assert.equal(roomMetrics(r,g).valid,true);const raw={schema:1,rooms:[{...r,arbitraryServerField:'discarded'}]};const normalized=sanitizeProject(raw);assert.equal(normalized.rooms[0].arbitraryServerField,undefined);assert.deepEqual(normalized.rooms[0].points,r.points);assert.equal(normalized.rooms[0].holes.length,1);});
+test('reject oversized or malformed import',()=>{assert.throws(()=>sanitizeProject({schema:2,rooms:[]}));assert.throws(()=>sanitizeProject({schema:1,rooms:[{...room(),points:[{x:Infinity,y:0}]}]}));});
